@@ -6,11 +6,15 @@ const id = "80b4fc78-15b6-43f8-a2d5-985ed79793e1";
 const originalFetch = global.fetch;
 const originalUrl = process.env.SUPABASE_URL;
 const originalKey = process.env.SUPABASE_SECRET_KEY;
+const originalWorkerUrl = process.env.WISHES_WORKER_URL;
+const originalWorkerToken = process.env.WISHES_WORKER_TOKEN;
 let calls;
 beforeEach(() => {
   calls = [];
   process.env.SUPABASE_URL = "https://test.supabase.co";
   process.env.SUPABASE_SECRET_KEY = "sb_secret_TEST_ONLY";
+  delete process.env.WISHES_WORKER_URL;
+  delete process.env.WISHES_WORKER_TOKEN;
   global.fetch = async (url, options) => {
     calls.push({ url: String(url), ...options });
     return { ok: true, json: async () => ({ status: "saved", id }) };
@@ -18,7 +22,10 @@ beforeEach(() => {
 });
 afterEach(() => {
   global.fetch = originalFetch;
-  for (const [key, value] of [["SUPABASE_URL", originalUrl], ["SUPABASE_SECRET_KEY", originalKey]]) {
+  for (const [key, value] of [
+    ["SUPABASE_URL", originalUrl], ["SUPABASE_SECRET_KEY", originalKey],
+    ["WISHES_WORKER_URL", originalWorkerUrl], ["WISHES_WORKER_TOKEN", originalWorkerToken],
+  ]) {
     if (value === undefined) delete process.env[key]; else process.env[key] = value;
   }
 });
@@ -115,6 +122,24 @@ test("missing configuration fails without reporting a save", async () => {
   assert.equal(res.statusCode, 503);
   assert.equal(res.body.code, "not_configured");
   assert.equal(calls.length, 0);
+});
+
+test("Worker configuration uses D1 for both reading and writing instead of falling back to Supabase", async () => {
+  process.env.WISHES_WORKER_URL = "https://wishes.example.workers.dev";
+  assert.equal((await request()).statusCode, 503);
+  assert.equal(calls.length, 0);
+  process.env.WISHES_WORKER_TOKEN = "test-worker-secret";
+  assert.deepEqual((await request()).body, { saved: true, id });
+  assert.equal(calls[0].url, "https://wishes.example.workers.dev/wishes");
+  assert.equal(calls[0].headers.Authorization, "Bearer test-worker-secret");
+  assert.equal(calls[0].headers.apikey, undefined);
+  global.fetch = async (url, options) => {
+    calls.push({ url: String(url), ...options });
+    return { ok: true, json: async () => [] };
+  };
+  assert.deepEqual((await request({ method: "GET", url: "/api/wishes?offset=100" })).body, { wishes: [] });
+  assert.equal(calls[1].url, "https://wishes.example.workers.dev/wishes?offset=100");
+  assert.equal(calls[1].headers.Authorization, "Bearer test-worker-secret");
 });
 
 test("maps persistent rate limit and idempotency conflict", async () => {

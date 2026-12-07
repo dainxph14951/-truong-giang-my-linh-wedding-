@@ -1,23 +1,37 @@
 const { createHmac } = require("node:crypto");
 
+function workerEndpoint(baseUrl) {
+  const url = new URL("/wishes", baseUrl);
+  const local = url.protocol === "http:" && url.hostname === "127.0.0.1"
+    && process.env.NODE_ENV !== "production" && !process.env.VERCEL;
+  if (url.protocol !== "https:" && !local) throw new Error("Invalid Worker URL");
+  return url;
+}
+
 // Vercel Node.js Function. Secrets stay here, outside the static dist/ directory.
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  const workerUrl = process.env.WISHES_WORKER_URL;
+  const useWorker = Boolean(workerUrl || process.env.WISHES_WORKER_TOKEN);
+  const databaseUrl = useWorker ? workerUrl : process.env.SUPABASE_URL;
+  const secret = useWorker ? process.env.WISHES_WORKER_TOKEN : process.env.SUPABASE_SECRET_KEY;
+  const storageHeaders = useWorker ? { Authorization: `Bearer ${secret}` } : { apikey: secret };
+
   if (req.method === "GET") {
     const offset = new URL(req.url || "/api/wishes", "http://localhost").searchParams.get("offset") || "0";
     if (!/^\d{1,9}$/.test(offset)) return res.status(400).json({ code: "invalid_offset" });
-    const databaseUrl = process.env.SUPABASE_URL;
-    const secret = process.env.SUPABASE_SECRET_KEY;
     if (!databaseUrl || !secret) return res.status(503).json({ code: "not_configured" });
     try {
-      const url = new URL("/rest/v1/wedding_wishes", databaseUrl);
-      url.searchParams.set("select", "id,name,message,created_at");
-      url.searchParams.set("order", "created_at.desc,id.desc");
-      url.searchParams.set("limit", "100");
+      const url = useWorker ? workerEndpoint(databaseUrl) : new URL("/rest/v1/wedding_wishes", databaseUrl);
+      if (!useWorker) {
+        url.searchParams.set("select", "id,name,message,created_at");
+        url.searchParams.set("order", "created_at.desc,id.desc");
+        url.searchParams.set("limit", "100");
+      }
       url.searchParams.set("offset", offset);
       const response = await fetch(url, {
-        headers: { apikey: secret }, signal: AbortSignal.timeout(8000),
+        headers: storageHeaders, signal: AbortSignal.timeout(8000), redirect: useWorker ? "error" : "follow",
       });
       if (!response.ok) throw new Error("Storage unavailable");
       const rows = await response.json();
@@ -73,8 +87,6 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ code: "invalid_input" });
   }
 
-  const databaseUrl = process.env.SUPABASE_URL;
-  const secret = process.env.SUPABASE_SECRET_KEY;
   if (!databaseUrl || !secret) return res.status(503).json({ code: "not_configured" });
 
   // Vercel overwrites this header with the visitor IP. Do not trust client body IDs for throttling.
@@ -82,11 +94,13 @@ module.exports = async function handler(req, res) {
     || req.socket?.remoteAddress || "unknown";
   const senderHash = createHmac("sha256", secret).update(`wedding-wishes:${address}`).digest("hex");
   try {
-    const response = await fetch(new URL("/rest/v1/rpc/submit_wedding_wish", databaseUrl), {
+    const url = useWorker ? workerEndpoint(databaseUrl) : new URL("/rest/v1/rpc/submit_wedding_wish", databaseUrl);
+    const response = await fetch(url, {
       method: "POST",
-      headers: { apikey: secret, "Content-Type": "application/json" },
+      headers: { ...storageHeaders, "Content-Type": "application/json" },
       body: JSON.stringify({ p_id: id, p_name: name, p_message: message, p_sender_hash: senderHash }),
       signal: AbortSignal.timeout(8000),
+      redirect: useWorker ? "error" : "follow",
     });
     if (!response.ok) return res.status(503).json({ code: "storage_unavailable" });
     const result = await response.json();

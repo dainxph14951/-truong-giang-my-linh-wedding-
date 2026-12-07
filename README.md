@@ -35,11 +35,39 @@ Link cá nhân hỗ trợ `/?guest=Anh%20Nam` hoặc `/?Anh%20Nam`. Không có t
 
 ## Lời chúc
 
-Form và giao diện sổ lưu bút gọi `/api/wishes`; server lưu vào Supabase. Cấu hình chỉ được đọc từ `.env` của dự án này hoặc biến môi trường khi chạy. Không còn phụ thuộc thư mục `dai-nhung-wedding-redesign`.
+Form và giao diện sổ lưu bút gọi `/api/wishes`. Server dùng Cloudflare D1 khi có `WISHES_WORKER_URL` và `WISHES_WORKER_TOKEN`. Cấu hình đã có trên Supabase vẫn dùng được khi không đặt hai biến Worker.
 
-Giữ kín `SUPABASE_URL` và `SUPABASE_SECRET_KEY` trong `.env`; không đặt khóa vào `dist`. Cấu hình đang dùng đã được giữ lại trong `.env` riêng. Nếu chuyển sang Supabase khác, dùng `.env.example` và chạy `supabase/wishes.sql` trong SQL Editor của dự án mới. Khởi động lại server sau khi đổi `.env`.
+### Thử lời chúc trên máy
 
-Khi chuyển hosting, phải mang theo cấu hình Supabase qua phần cài đặt biến môi trường riêng. Thiếu cấu hình hoặc Supabase không truy cập được thì phần gửi/tải lời chúc báo lỗi; ảnh/nhạc vẫn tải trực tiếp từ Cloudinary và nội dung thiệp vẫn hoạt động. RSVP hiện chưa có dịch vụ lưu, nên gửi xác nhận sẽ báo chưa hỗ trợ.
+Mở một terminal tại thư mục gốc để tạo bảng và chạy Worker cục bộ ở cổng 8787.
+
+```sh
+npx wrangler@4 d1 execute DB --local --persist-to .wrangler/wishes-local --file cloudflare/schema.sql --config cloudflare/wrangler.toml
+npx wrangler@4 dev --local --ip 127.0.0.1 --port 8787 --persist-to .wrangler/wishes-local --var WISHES_WORKER_TOKEN:local-test-only --config cloudflare/wrangler.toml
+```
+
+Giữ terminal đó chạy. Mở terminal thứ hai để chạy thiệp ở cổng 8011.
+
+```sh
+WISHES_WORKER_URL=http://127.0.0.1:8787 WISHES_WORKER_TOKEN=local-test-only PORT=8011 npm run dev
+```
+
+Mở `http://127.0.0.1:8011/` và gửi lời chúc. Dữ liệu thử được lưu trong `.wrangler/wishes-local` và có thể đọc lại sau khi khởi động lại. Hai lệnh local dùng chung giá trị token thử.
+
+### Tạo kho D1 mới
+
+Đăng nhập Wrangler bằng tài khoản Cloudflare Workers Free rồi chạy các lệnh từ thư mục gốc của dự án. Lệnh deploy tạo Worker và cơ sở dữ liệu D1 mới nếu chưa có. Lệnh SQL tạo bảng rỗng.
+
+```sh
+npx wrangler@4 login
+npx wrangler@4 deploy --config cloudflare/wrangler.toml
+npx wrangler@4 d1 execute DB --remote --file cloudflare/schema.sql --config cloudflare/wrangler.toml
+npx wrangler@4 secret put WISHES_WORKER_TOKEN --config cloudflare/wrangler.toml
+```
+
+Dùng một chuỗi ngẫu nhiên tạo bằng `openssl rand -hex 32` cho secret của Worker. Đặt cùng giá trị trong biến `WISHES_WORKER_TOKEN` trên hosting Node.js và đặt `WISHES_WORKER_URL` thành địa chỉ HTTPS mà Wrangler in sau khi deploy. Khi chạy local, đặt hai biến trong `.env` theo `.env.example`. Triển khai lại hoặc khởi động lại server sau khi đổi biến môi trường.
+
+Giữ khóa trong biến môi trường phía máy chủ. Nếu tiếp tục dùng Supabase, đặt `SUPABASE_URL` và `SUPABASE_SECRET_KEY` riêng trên hosting. Với dự án Supabase mới, chạy `supabase/wishes.sql` trong SQL Editor. Thiếu cấu hình hoặc dịch vụ lưu bị lỗi thì phần gửi/tải lời chúc báo lỗi, còn nội dung thiệp, ảnh và nhạc vẫn hoạt động. RSVP hiện chưa có dịch vụ lưu.
 
 Google Maps vẫn cần Internet để hiển thị bản đồ. Tiện ích tạo QR link/ngân hàng trong thư viện có thể dùng QRServer/VietQR. Ảnh QR mừng cưới được phục vụ từ `dist/media/qr/`. Các dịch vụ trên không phải nền tảng mẫu.
 
@@ -53,7 +81,7 @@ npm test
 npm run backup
 ```
 
-Bản sao lưu trước khi tách nằm tại `backups/before-independence.tar.gz`. Lệnh backup tạo file mới theo thời gian, không ghi đè bản cũ và không đưa `.env` vào gói. Sao lưu riêng cấu hình bí mật và dữ liệu Supabase; copy các gói backup sang ổ đĩa khác hoặc nơi lưu trữ của bạn để bảo vệ khi máy/hosting hỏng.
+Bản sao lưu trước khi tách nằm tại `backups/before-independence.tar.gz`. Lệnh backup tạo file mới theo thời gian, không ghi đè bản cũ và không đưa `.env` vào gói. Sao lưu riêng cấu hình bí mật và dữ liệu lời chúc. Lưu gói backup trên ổ đĩa khác hoặc trên dịch vụ lưu trữ của bạn.
 
 `scripts/download.py` đã được vô hiệu hóa: chạy nhầm không thể tải mẫu cũ đè lên thiệp. `source/original.html`, `source/download-report.json` và `source/extra-urls.json` chỉ giữ lịch sử nguồn mẫu; server chỉ phục vụ `dist`, không phục vụ các file này.
 

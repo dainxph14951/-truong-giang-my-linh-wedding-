@@ -1,0 +1,9 @@
+name = "truong-giang-my-linh-wishes"
+main = "wishes.mjs"
+compatibility_date = "2025-01-01"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "truong-giang-my-linh-wishes"
