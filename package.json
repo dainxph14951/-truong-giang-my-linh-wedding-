@@ -1,0 +1,16 @@
+{
+  "name": "duc-huyen-wedding",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "check": "node --check server.mjs && node --check scripts/render-invitation.mjs && node --check scripts/client-assets.mjs && node --check scripts/build-standalone.mjs && node --check dist/wishes-client.js",
+    "test": "node --test tests/*.test.*",
+    "build": "node scripts/build-standalone.mjs",
+    "prestart": "npm run build",
+    "predev": "npm run build",
+    "backup": "node scripts/backup.mjs"
+  }
+}

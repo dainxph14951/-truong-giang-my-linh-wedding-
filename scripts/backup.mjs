@@ -1,0 +1,11 @@
+import { mkdir, readdir } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+await mkdir(path.join(root, 'backups'), { recursive: true });
+const filename = 'backups/wedding-' + new Date().toISOString().replace(/[:.]/g, '-') + '.tar.gz';
+const entries = (await readdir(root)).filter(name => !['backups', '.env', 'node_modules', '.git'].includes(name) && !name.startsWith('.env.'));
+const result = spawnSync('tar', ['-czf', filename, ...entries], { cwd: root, stdio: 'inherit', env: { ...process.env, LC_ALL: 'C' } });
+if (result.error || result.status !== 0) throw result.error || new Error('Backup failed');
+console.log(filename + ' (code/assets only; keep Supabase configuration in a separate private backup).');
