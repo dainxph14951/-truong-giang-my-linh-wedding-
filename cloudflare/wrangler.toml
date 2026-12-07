@@ -7,3 +7,6 @@ preview_urls = false
 [[d1_databases]]
 binding = "DB"
 database_name = "truong-giang-my-linh-wishes"
+database_id = "fc318aa4-8726-44e3-a52c-cda3c95ec713"
+# Keep the existing local D1 storage identifier.
+preview_database_id = "DB"
