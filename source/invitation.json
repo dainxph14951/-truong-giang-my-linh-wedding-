@@ -42,27 +42,27 @@
           "type": "swipe"
         },
         "backgroundMusic": {
-          "customFileKey": "https://res.cloudinary.com/dvglujyon/video/upload/v1791791915/Until_You_kfmejy.mp3",
-          "customFileName": "Until You.mp3",
+          "customFileKey": "https://res.cloudinary.com/dvglujyon/video/upload/v1796654398/Beautiful_In_White_1_rzkp7h.mp3",
+          "customFileName": "Beautiful In White.mp3",
           "enabled": true,
           "isAutoPlay": true,
           "music": "direct"
         },
         "basicInfo": {
-          "brideFamilyAddress": "",
+          "brideFamilyAddress": "Thôn Thuần Thành, xã Nam Thái Ninh, tỉnh Hưng Yên",
           "brideFatherName": "",
           "brideFatherTitle": "Ông",
           "brideFullName": "Mỹ Linh",
           "brideMotherName": "",
           "brideMotherTitle": "Bà",
-          "brideTitle": "Út nữ",
-          "groomFamilyAddress": "",
+          "brideTitle": "",
+          "groomFamilyAddress": "Thôn Nam Hưng, xã Tây Thái Ninh, tỉnh Hưng Yên",
           "groomFatherName": "",
           "groomFatherTitle": "Ông",
           "groomFullName": "Trường Giang",
           "groomMotherName": "",
           "groomMotherTitle": "Bà",
-          "groomTitle": "Quý nam",
+          "groomTitle": "",
           "nameOrder": false
         },
         "contact": {
@@ -150,7 +150,7 @@
             "bottom": {
               "color": "",
               "enabled": true,
-              "text": "17.01.2027"
+              "text": "27.12.2026"
             },
             "bride": {
               "color": "",
@@ -235,13 +235,13 @@
           "groom": {
             "label": "Chú rể",
             "name": "Trường Giang",
-            "content": "Quý nam nhà trai",
+            "content": "",
             "imageObjectUrl": "https://res.cloudinary.com/dvglujyon/image/upload/v1796652896/HTD00429_bnokse.jpg"
           },
           "bride": {
             "label": "Cô dâu",
             "name": "Mỹ Linh",
-            "content": "Út nữ nhà gái",
+            "content": "",
             "imageObjectUrl": "https://res.cloudinary.com/dvglujyon/image/upload/v1796652761/HTD00326_qpb3nx.jpg"
           }
         },
@@ -371,30 +371,45 @@
         },
         "weddingDate": {
           "calendarHighlightDates": [
-            "2027-01-16",
-            "2027-01-17"
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-27"
           ],
-          "date": "2027-01-17",
+          "date": "2026-12-27",
           "ddayText": "Còn (D-Day) ngày nữa là đến đám cưới của Trường Giang và Mỹ Linh.",
           "display": "full",
           "enabled": true,
-          "time": "4:10 PM"
+          "time": "12:15 PM"
         },
         "weddingInvitation": {
           "ceremonies": [
             {
-              "id": "ceremony-1",
-              "ceremonyTitle": "Lễ ăn hỏi & nạp tài",
-              "dateValue": "2027-01-16",
-              "timeValue": "1:30 PM",
+              "id": "ceremony-an-hoi",
+              "ceremonyTitle": "Lễ Ăn Hỏi",
+              "dateValue": "2026-12-24",
+              "timeValue": "9:30 AM",
               "lunarNote": ""
             },
             {
-              "id": "ceremony-2",
-              "ceremonyTitle": "Tiệc cưới",
-              "dateValue": "2027-01-17",
-              "timeValue": "4:10 PM",
+              "id": "ceremony-nha-tho",
+              "ceremonyTitle": "Lễ Cưới Nhà Thờ · Giáo xứ Song Hai",
+              "dateValue": "2026-12-25",
+              "timeValue": "7:00 PM",
               "lunarNote": ""
+            },
+            {
+              "id": "ceremony-1",
+              "ceremonyTitle": "Lễ Vu Quy · Nhà Gái",
+              "dateValue": "2026-12-27",
+              "timeValue": "11:15 AM",
+              "lunarNote": "Tức ngày 19 tháng 11 năm Bính Ngọ"
+            },
+            {
+              "id": "ceremony-2",
+              "ceremonyTitle": "Lễ Thành Hôn · Nhà Trai",
+              "dateValue": "2026-12-27",
+              "timeValue": "12:15 PM",
+              "lunarNote": "Tức ngày 19 tháng 11 năm Bính Ngọ"
             }
           ],
           "enabled": true,
@@ -404,16 +419,24 @@
           "enabled": true,
           "locations": [
             {
+              "id": "location-song-hai",
+              "label": "Nhà thờ Giáo xứ Song Hai",
+              "displayAddress": "Nhà thờ Giáo xứ Song Hai, xã Nam Thái Ninh, tỉnh Hưng Yên",
+              "mapQuery": "20.4987803,106.5042875",
+              "directionsUrl": "https://maps.app.goo.gl/m93PQkhJ3WCKWHCF9",
+              "detailHtml": "<p>Lễ Cưới Nhà Thờ · 19:00, Thứ Sáu 25/12/2026</p><p>Xã Nam Thái Ninh, tỉnh Hưng Yên</p>"
+            },
+            {
               "id": "location-1",
-              "label": "Lễ ăn hỏi & nạp tài",
-              "displayAddress": "Thôn Xuân Hồng, xã Xuân Bình, tỉnh Thanh Hoá",
-              "detailHtml": "<p>Thời gian: 13:30 · 16/01/2027</p>"
+              "label": "Gia đình Nhà Gái",
+              "displayAddress": "Thôn Thuần Thành, xã Nam Thái Ninh, tỉnh Hưng Yên",
+              "detailHtml": "<p>Lễ Vu Quy · 11:15, Chủ nhật 27/12/2026</p>"
             },
             {
               "id": "location-2",
-              "label": "Tiệc cưới",
-              "displayAddress": "Trung tâm tiệc cưới Tràng An Palace, Toà nhà Hei, số 1 Nguỵ Như Kon Tum, Thanh Xuân, Hà Nội",
-              "detailHtml": "<p>Thời gian: 16:10 · 17/01/2027</p>"
+              "label": "Gia đình Nhà Trai",
+              "displayAddress": "Thôn Nam Hưng, xã Tây Thái Ninh, tỉnh Hưng Yên",
+              "detailHtml": "<p>Lễ Thành Hôn · 12:15, Chủ nhật 27/12/2026</p>"
             }
           ],
           "mapEnabled": true,

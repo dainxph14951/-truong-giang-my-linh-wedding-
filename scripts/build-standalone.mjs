@@ -3,7 +3,7 @@ import { readFile, writeFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { adaptImageUrls, adaptWishesApi, removePlatformBranding } from './client-assets.mjs';
+import { adaptImageUrls, adaptLocationMaps, adaptWishesApi, removePlatformBranding } from './client-assets.mjs';
 import { renderInvitation } from './render-invitation.mjs';
 import { adaptCloudinaryPerformance } from './cloudinary-assets.mjs';
 
@@ -52,7 +52,10 @@ async function walk(dir) {
     if (entry.name === '18186x41ilqot.js') {
       source = '(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,933370,(e,t,n)=>{t.exports=Object.assign(function(){},{isRunning:false,isSuspend:true,DetectorType:{}})}]);';
     }
-    if (file.includes('/_next/static/chunks/') && file.endsWith('.js')) source = adaptCloudinaryPerformance(removePlatformBranding(adaptWishesApi(adaptImageUrls(source))));
+    if (file.includes('/_next/static/chunks/') && file.endsWith('.js')) {
+      source = adaptCloudinaryPerformance(removePlatformBranding(adaptWishesApi(adaptImageUrls(source))));
+      source = adaptLocationMaps(source);
+    }
     if (entry.name === 'site.webmanifest') {
       const manifest = JSON.parse(source);
       manifest.icons = [];

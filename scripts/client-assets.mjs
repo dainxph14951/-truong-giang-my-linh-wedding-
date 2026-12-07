@@ -29,6 +29,13 @@ export function adaptWishesApi(source) {
     .replace(/("submitGuestbookEntry",0,)[A-Za-z_$][\w$]*(?=,|\])/g, '$1globalThis.weddingWishes.submit');
 }
 
+// A venue can use a pinned location for its map and a Google Maps share link for directions.
+export function adaptLocationMaps(source) {
+  return source
+    .replace('mapHeight:r}=e,s=a.displayAddress.trim()', 'mapHeight:r}=e,s=a.mapQuery?.trim()||a.displayAddress.trim()')
+    .replace('className:"nav-row",children:(0,t.jsx)("a",{href:c,', String.raw`className:"nav-row",children:(0,t.jsx)("a",{href:/^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+$/.test(a.directionsUrl)?a.directionsUrl:c,`);
+}
+
 // Remove the template provider's marks from the compiled React components,
 // including the small logo embedded in the desktop sharing QR code.
 export function removePlatformBranding(source) {
