@@ -125,10 +125,10 @@ test("missing configuration fails without reporting a save", async () => {
 });
 
 test("Worker configuration uses D1 for both reading and writing instead of falling back to Supabase", async () => {
-  process.env.WISHES_WORKER_URL = "https://wishes.example.workers.dev";
+  process.env.WISHES_WORKER_URL = " https://wishes.example.workers.dev\n";
   assert.equal((await request()).statusCode, 503);
   assert.equal(calls.length, 0);
-  process.env.WISHES_WORKER_TOKEN = "test-worker-secret";
+  process.env.WISHES_WORKER_TOKEN = " test-worker-secret\n";
   assert.deepEqual((await request()).body, { saved: true, id });
   assert.equal(calls[0].url, "https://wishes.example.workers.dev/wishes");
   assert.equal(calls[0].headers.Authorization, "Bearer test-worker-secret");
@@ -140,6 +140,17 @@ test("Worker configuration uses D1 for both reading and writing instead of falli
   assert.deepEqual((await request({ method: "GET", url: "/api/wishes?offset=100" })).body, { wishes: [] });
   assert.equal(calls[1].url, "https://wishes.example.workers.dev/wishes?offset=100");
   assert.equal(calls[1].headers.Authorization, "Bearer test-worker-secret");
+});
+
+test("reports a rejected Worker token without exposing credentials or the upstream response", async () => {
+  process.env.WISHES_WORKER_URL = "https://wishes.example.workers.dev";
+  process.env.WISHES_WORKER_TOKEN = "test-worker-secret";
+  global.fetch = async () => ({ ok: false, status: 401 });
+  for (const method of ["GET", "POST"]) {
+    const response = await request({ method });
+    assert.equal(response.statusCode, 503);
+    assert.deepEqual(response.body, { code: "worker_auth_failed" });
+  }
 });
 
 test("maps persistent rate limit and idempotency conflict", async () => {

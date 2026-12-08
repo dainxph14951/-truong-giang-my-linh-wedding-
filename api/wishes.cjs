@@ -12,10 +12,11 @@ function workerEndpoint(baseUrl) {
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  const workerUrl = process.env.WISHES_WORKER_URL;
-  const useWorker = Boolean(workerUrl || process.env.WISHES_WORKER_TOKEN);
+  const workerUrl = process.env.WISHES_WORKER_URL?.trim();
+  const workerToken = process.env.WISHES_WORKER_TOKEN?.trim();
+  const useWorker = Boolean(workerUrl || workerToken);
   const databaseUrl = useWorker ? workerUrl : process.env.SUPABASE_URL;
-  const secret = useWorker ? process.env.WISHES_WORKER_TOKEN : process.env.SUPABASE_SECRET_KEY;
+  const secret = useWorker ? workerToken : process.env.SUPABASE_SECRET_KEY;
   const storageHeaders = useWorker ? { Authorization: `Bearer ${secret}` } : { apikey: secret };
 
   if (req.method === "GET") {
@@ -33,7 +34,10 @@ module.exports = async function handler(req, res) {
       const response = await fetch(url, {
         headers: storageHeaders, signal: AbortSignal.timeout(8000), redirect: useWorker ? "error" : "follow",
       });
-      if (!response.ok) throw new Error("Storage unavailable");
+      if (!response.ok) {
+        const code = useWorker && response.status === 401 ? "worker_auth_failed" : "storage_unavailable";
+        return res.status(503).json({ code });
+      }
       const rows = await response.json();
       if (!Array.isArray(rows) || rows.some((row) => !row || typeof row.id !== "string"
         || typeof row.name !== "string" || typeof row.message !== "string"
@@ -102,7 +106,10 @@ module.exports = async function handler(req, res) {
       signal: AbortSignal.timeout(8000),
       redirect: useWorker ? "error" : "follow",
     });
-    if (!response.ok) return res.status(503).json({ code: "storage_unavailable" });
+    if (!response.ok) {
+      const code = useWorker && response.status === 401 ? "worker_auth_failed" : "storage_unavailable";
+      return res.status(503).json({ code });
+    }
     const result = await response.json();
     if (result.status === "rate_limited") {
       res.setHeader("Retry-After", "30");
