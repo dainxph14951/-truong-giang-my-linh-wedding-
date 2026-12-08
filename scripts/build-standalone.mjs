@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { adaptImageUrls, adaptLocationMaps, adaptWishesApi, removePlatformBranding } from './client-assets.mjs';
-import { renderInvitation } from './render-invitation.mjs';
+import { invitationSiteUrl, renderInvitation } from './render-invitation.mjs';
 import { adaptCloudinaryPerformance } from './cloudinary-assets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -79,5 +79,6 @@ for (const asset of ['favicon.ico', 'assets/mongmer/pop/logo-horizontal.png', 'a
 }
 const config = JSON.parse(await readFile(path.join(root, 'source/invitation.json'), 'utf8'));
 const htmlPath = path.join(dist, 'index.html');
-await writeFile(htmlPath, renderInvitation(await readFile(htmlPath, 'utf8'), config, '/', process.env.SITE_URL || 'http://localhost:8010'));
+const siteUrl = invitationSiteUrl(process.env, 'https://truong-giang-my-linh-wedding.vercel.app');
+await writeFile(htmlPath, renderInvitation(await readFile(htmlPath, 'utf8'), config, '/', siteUrl));
 console.log('Standalone assets prepared. Platform dependencies removed; personal media uses your Cloudinary CDN.');

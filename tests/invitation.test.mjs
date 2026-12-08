@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { renderInvitation } from '../scripts/render-invitation.mjs';
+import { invitationSiteUrl, renderInvitation } from '../scripts/render-invitation.mjs';
 
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const original = JSON.parse(await readFile(new URL('../source/invitation.json', import.meta.url), 'utf8'));
@@ -68,6 +68,22 @@ test('guest links personalize React and share metadata for both source URL forma
     assert.ok(page.includes('src="/wishes-client.js"'));
   }
   assert.equal(original.guestInvite.name, 'Quý khách');
+});
+
+test('Vercel share previews use the public production domain and preserve the guest name', () => {
+  const local = 'http://127.0.0.1:8010';
+  const vercel = { VERCEL_PROJECT_PRODUCTION_URL: 'wedding.vercel.app', VERCEL_URL: 'wedding-preview.vercel.app' };
+  const base = invitationSiteUrl(vercel, local);
+  assert.equal(base, 'https://wedding.vercel.app');
+  assert.equal(invitationSiteUrl({ VERCEL_URL: vercel.VERCEL_URL }, local), 'https://wedding-preview.vercel.app');
+  assert.equal(invitationSiteUrl({ ...vercel, SITE_URL: 'https://wedding.example' }, local), 'https://wedding.example');
+  assert.equal(invitationSiteUrl({}, local), local);
+  const page = renderInvitation(html, original, '/?guest=M%E1%BB%B9+Linh', base);
+  const url = 'https://wedding.vercel.app/?M%E1%BB%B9%20Linh';
+  assert.ok(page.includes(`rel="canonical" href="${url}"`));
+  assert.ok(page.includes(`property="og:url" content="${url}"`));
+  assert.ok(page.includes('<title>Thân mời Mỹ Linh | Trường Giang ♥ Mỹ Linh</title>'));
+  assert.ok(page.includes('property="og:image"'));
 });
 
 test('malformed and unsafe guest names cannot corrupt inline data or leak to the next guest', () => {

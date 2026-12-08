@@ -3,6 +3,11 @@
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const scriptJson = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
+export function invitationSiteUrl(env, fallback) {
+  const vercelHost = env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL;
+  return env.SITE_URL?.trim() || (vercelHost ? `https://${vercelHost}` : fallback);
+}
+
 export function guestFromUrl(requestUrl) {
   const request = new URL(requestUrl, 'http://localhost');
   let raw = request.searchParams.get('guest') || '';

@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderInvitation } from './scripts/render-invitation.mjs';
+import { invitationSiteUrl, renderInvitation } from './scripts/render-invitation.mjs';
 import wishes from './api/wishes.cjs';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -30,6 +30,7 @@ if (envFile) {
 }
 const port = Number(process.env.PORT || 8010);
 const local = `http://127.0.0.1:${port}`;
+const siteUrl = invitationSiteUrl(process.env, local);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp3': 'audio/mpeg' };
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -71,7 +72,7 @@ const server = http.createServer(async (req, res) => {
     if (file === path.join(root, 'index.html')) {
       try {
         const config = JSON.parse(await readFile(contentFile, 'utf8'));
-        body = Buffer.from(renderInvitation(body.toString(), config, req.url, process.env.SITE_URL || local));
+        body = Buffer.from(renderInvitation(body.toString(), config, req.url, siteUrl));
       } catch (error) {
         console.error('Invalid invitation:', error.message);
         res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
