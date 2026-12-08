@@ -373,6 +373,7 @@
           "calendarHighlightDates": [
             "2026-12-24",
             "2026-12-25",
+            "2026-12-26",
             "2026-12-27"
           ],
           "date": "2026-12-27",
@@ -388,14 +389,14 @@
               "ceremonyTitle": "Lễ Ăn Hỏi",
               "dateValue": "2026-12-24",
               "timeValue": "9:30 AM",
-              "lunarNote": ""
+              "lunarNote": "Tức ngày 16 tháng 11 năm Bính Ngọ"
             },
             {
               "id": "ceremony-nha-tho",
               "ceremonyTitle": "Lễ Cưới Nhà Thờ · Giáo xứ Song Hai",
               "dateValue": "2026-12-25",
               "timeValue": "7:00 PM",
-              "lunarNote": ""
+              "lunarNote": "Tức ngày 17 tháng 11 năm Bính Ngọ"
             },
             {
               "id": "ceremony-1",
